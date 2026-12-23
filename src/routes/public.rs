@@ -84,10 +84,12 @@ async fn serve_demo_inner(state: AppState, slug: String, filename: String) -> Re
         return serve_file_bytes(&candidate).await;
     }
 
-    // Fallback to index.html for SPA demos
-    let index_fallback = base.join("index.html");
-    if index_fallback.is_file() {
-        return serve_file_bytes(&index_fallback).await;
+    // Fallback to index.html / Home.html for SPA or multi-page demos
+    for fallback in ["index.html", "Home.html", "home.html"] {
+        let p = base.join(fallback);
+        if p.is_file() {
+            return serve_file_bytes(&p).await;
+        }
     }
 
     StatusCode::NOT_FOUND.into_response()

@@ -70,11 +70,23 @@ pub async fn apply_checklist_updates(pool: &SqlitePool) -> Result<()> {
     // 4. Ensure M.Sc. Education record has exact dates, supervisor, and achievements
     sqlx::query(
         r#"UPDATE resume_item SET
+           title = TRIM(title),
            duration = 'Oct 2023 – Jan 2025',
            description = '<ul><li><strong>Academic Standing:</strong> Grade A+ (Ranked #1 in Department)</li><li><strong>Thesis Grade:</strong> 20/20 — <em>HybridCXR</em> (Supervisor: <strong>Dr. Mohsen Sardari Zarchi</strong>)</li><li><strong>Key Results:</strong> 14-class lung disease detection (&gt;92%), plant disease (99%), facial emotion recognition (98%), and general disease diagnosis (&gt;98%).</li></ul>'
            WHERE category = 'education' AND (title LIKE '%Master%' OR organization LIKE '%Meybod%')"#,
     )
     .execute(pool)
+    .await?;
+
+    // Ensure B.Sc. Education record exists (critical for PhD applications)
+    ensure_resume_item(
+        pool,
+        "education",
+        "Bachelor of Science in Computer Software Engineering",
+        "Elm o Honar Yazd University",
+        "Sep 2008 – Feb 2013",
+        "<ul><li><strong>Thesis:</strong> Industrial Edge Detection Using Computer Vision Techniques.</li><li><strong>Core Studies:</strong> Software Engineering, Data Structures, Algorithms, Database Management, and Object-Oriented Programming.</li></ul>",
+    )
     .await?;
 
     // 5. Complete Wiley citation on HybridCXR paper & ensure Manuscript in Preparation exists
@@ -83,7 +95,7 @@ pub async fn apply_checklist_updates(pool: &SqlitePool) -> Result<()> {
            title = 'HybridCXR: Triple-Backbone CNN/Transformer Fusion with Class-Weighted Focal Loss for Robust Multi-Label Chest X-ray Diagnosis',
            organization = 'International Journal of Intelligent Systems (Wiley) — Accepted (Manuscript #3818975; DOI pending)',
            description = '<p><strong>Rouhalah Ebrahimi¹</strong>, Mohsen Sardari Zarchi*¹, and Fatemeh Zare Mehrjardi¹ (<em>Department of Computer Engineering, Meybod University, Meybod, Iran</em>).<br/><em>International Journal of Intelligent Systems</em> (<strong>Wiley</strong>) — <strong>Accepted</strong> (Manuscript #3818975; DOI pending).</p><p><a href="/static/uploads/hybridcxr_ijis_acceptance.jpg" target="_blank" rel="noopener noreferrer" class="text-teal-600 font-semibold underline hover:text-teal-800">View Acceptance Letter (Wiley)</a></p>'
-           WHERE category = 'paper' AND title LIKE '%HybridCXR%'"#,
+           WHERE category = 'paper' AND (title LIKE '%HybridCXR%' OR title LIKE '%Multi-Label Classification of Chest%')"#,
     )
     .execute(pool)
     .await?;
@@ -120,15 +132,31 @@ pub async fn apply_checklist_updates(pool: &SqlitePool) -> Result<()> {
     )
     .await?;
 
-    ensure_resume_item(
-        pool,
-        "work",
-        "Data Scientist",
-        "Yazd University of Medical Sciences (YUMS)",
-        "2018 – Present",
-        "<ul><li>9 years of continuous service managing <strong>CIS/Padvish</strong> enterprise servers, network security, clinical LLM/RAG systems, and medical imaging analytics.</li></ul>",
+    // Merge duplicate YUMS Data Scientist row into primary row & include NOYAN / Patient Feedback System
+    sqlx::query(
+        r#"UPDATE resume_item SET
+           title = 'Data Scientist & IT Specialist',
+           organization = 'Yazd University of Medical Sciences (YUMS) — Marvast Health Network',
+           duration = '2018 – Present',
+           description = '<ul><li>9 years of continuous service at YUMS managing <strong>CIS/Padvish</strong> enterprise servers, network security, clinical LLM/RAG systems, and medical imaging analytics.</li><li>Deployed <strong>NOYAN</strong> alongside HIS and built the <strong>Patient Feedback System</strong> across Marvast Health Network, leading a 10-specialist technical team and cutting operational costs by 50%.</li><li>Earned official commendations from the <strong>President of YUMS</strong> and the <strong>Governor of Yazd Province</strong>.</li></ul>'
+           WHERE category = 'work' AND title = 'Data Scientist & IT Specialist'"#,
     )
+    .execute(pool)
     .await?;
+
+    // Delete redundant separate 'Data Scientist' row if 'Data Scientist & IT Specialist' exists
+    let has_combined: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM resume_item WHERE category = 'work' AND title = 'Data Scientist & IT Specialist'",
+    )
+    .fetch_one(pool)
+    .await?;
+    if has_combined > 0 {
+        let _ = sqlx::query(
+            "DELETE FROM resume_item WHERE category = 'work' AND title = 'Data Scientist' AND organization LIKE '%YUMS%'",
+        )
+        .execute(pool)
+        .await;
+    }
 
     ensure_resume_item(
         pool,
@@ -138,18 +166,6 @@ pub async fn apply_checklist_updates(pool: &SqlitePool) -> Result<()> {
         "Oct 2018 – May 2019",
         "<p>Taught ICDL, Python programming, and Autodesk Maya to cohorts of up to 50 students per class.</p>",
     )
-    .await?;
-
-    // Enrich Marvast Health Network description with NOYAN & Patient Feedback System
-    sqlx::query(
-        r#"UPDATE resume_item SET
-           description = CASE
-               WHEN description LIKE '%NOYAN%' THEN description
-               ELSE COALESCE(description, '') || '<br/>Deployed <strong>NOYAN</strong> alongside HIS and built the <strong>Patient Feedback System</strong>. Earned official commendations from the President of YUMS and the Governor of Yazd.'
-           END
-           WHERE category = 'work' AND (organization LIKE '%Marvast%' OR title LIKE '%Marvast%')"#,
-    )
-    .execute(pool)
     .await?;
 
     // 8. Ensure new live sites & GitHub projects exist
@@ -230,6 +246,28 @@ pub async fn apply_checklist_updates(pool: &SqlitePool) -> Result<()> {
 
     for (title, status, desc, gh, live, tags) in new_projects {
         ensure_project(pool, title, status, desc, gh, live, tags).await?;
+    }
+
+    // Trim whitespace on all github_link values & fix generic repo URLs
+    let _ = sqlx::query("UPDATE project SET github_link = TRIM(COALESCE(github_link, ''))")
+        .execute(pool)
+        .await;
+    let specific_repos = [
+        ("HybridCXR", "https://github.com/ebi19912/HybridCXR"),
+        ("HealthSphere", "https://github.com/ebi19912/HealthSphere"),
+        (
+            "AutoColor-AI",
+            "https://github.com/ebi19912/AutoColor-AI-Deep-Convolutional-Autoencoder-for-Image-Colorization",
+        ),
+    ];
+    for (needle, url) in specific_repos {
+        let _ = sqlx::query(
+            "UPDATE project SET github_link = ? WHERE title LIKE ? AND (github_link = '' OR github_link = 'https://github.com/ebi19912')",
+        )
+        .bind(url)
+        .bind(format!("%{needle}%"))
+        .execute(pool)
+        .await;
     }
 
     // 9. Link the 7 AI notebooks directly to ebi19912/AI

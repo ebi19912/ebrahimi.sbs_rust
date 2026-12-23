@@ -7,7 +7,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- Stage 2: Build Rust Release Binary ----
-FROM rust:1.83-bookworm AS rust-builder
+FROM rust:bookworm AS rust-builder
 WORKDIR /app
 COPY Cargo.toml Cargo.lock* ./
 # Cache dependencies

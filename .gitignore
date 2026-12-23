@@ -1,0 +1,16 @@
+/target
+.env
+instance/*.db
+instance/*.db-journal
+instance/*.db-wal
+instance/*.db-shm
+instance/*.bak*
+instance/chroma_db/
+frontend/node_modules/
+static/uploads/*
+!static/uploads/.gitkeep
+static/demos/*
+!static/demos/.gitkeep
+*.log
+.DS_Store
+Thumbs.db

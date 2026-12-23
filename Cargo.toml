@@ -1,0 +1,58 @@
+[package]
+name = "ebrahimi_website_rust"
+version = "0.1.0"
+edition = "2021"
+description = "Rust (Axum + SQLite FTS5 + MiniJinja + Typst) rewrite of ebrahimi.sbs"
+
+[dependencies]
+# Async runtime & web framework
+tokio = { version = "1.42", features = ["full"] }
+axum = { version = "0.7", features = ["multipart", "macros"] }
+axum-extra = { version = "0.9", features = ["cookie"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["fs", "trace", "cors", "compression-gzip"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Database (SQLite with bundled libsqlite3 + FTS5)
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "chrono", "migrate", "tls-rustls"] }
+
+# Templates (Jinja2-compatible)
+minijinja = { version = "2.5", features = ["loader", "builtins", "json", "urlencode"] }
+
+# Auth & Crypto
+bcrypt = "0.16"
+rand = "0.8"
+sha2 = "0.10"
+hex = "0.4"
+hmac = "0.12"
+base64 = "0.22"
+
+# HTTP client for AI API & GeoIP
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Time & Env & Logging
+chrono = { version = "0.4", features = ["serde"] }
+dotenvy = "0.15"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+anyhow = "1.0"
+thiserror = "2.0"
+
+# System metrics for Server Ops panel
+sysinfo = "0.33"
+
+# Utilities
+zip = "2.2"
+uuid = { version = "1.11", features = ["v4"] }
+mime_guess = "2.0"
+csv = "1.3"
+slug = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

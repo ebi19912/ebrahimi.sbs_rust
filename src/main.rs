@@ -7,6 +7,7 @@ mod models;
 mod pdf;
 mod rag;
 mod routes;
+mod seed;
 mod server_ops;
 mod templates;
 
@@ -100,6 +101,9 @@ async fn main() -> anyhow::Result<()> {
     tokio::fs::create_dir_all(&config.demo_dir).await?;
 
     let pool = db::init_db(&config).await?;
+    if let Err(e) = seed::apply_checklist_updates(&pool).await {
+        tracing::warn!("Checklist seed migration skipped: {e}");
+    }
     let http = reqwest::Client::builder()
         .user_agent("ebrahimi.sbs-rust/0.1")
         .build()?;
@@ -140,6 +144,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/icons.svg", get(routes::public::serve_root_static))
         // Public API & Resume PDF
         .route("/api/portfolio", get(routes::public::api_portfolio))
+        .route("/resume", get(|| async { axum::response::Redirect::permanent("/download_resume") }))
         .route("/download_resume", get(routes::public::download_resume))
         .route("/api/chat", post(routes::chat::chat_with_portfolio))
         // SEO

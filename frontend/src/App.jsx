@@ -22,7 +22,8 @@ import {
   FiTerminal,
   FiBriefcase,
   FiMenu,
-  FiX
+  FiX,
+  FiPhone
 } from 'react-icons/fi';
 import { 
   BiBrain, 
@@ -46,23 +47,36 @@ const initialData = {
     email: "ebrahimirohollah@gmail.com",
     github: "https://github.com/ebi19912",
     linkedin: "https://www.linkedin.com/in/rouhalahebrahimi/",
+    orcid: "https://orcid.org/0000-0001-7814-2285",
     telegram: "https://t.me/r_e1991",
+    whatsapp: "https://wa.me/989134544469",
     profile_pic: "Gemini_Generated_Image_5wxh425wxh425wxh.png",
     show_email: true,
+    show_mobile: true,
     show_github: true,
     show_telegram: true,
     show_whatsapp: true
   },
   skills: [
     { name: "Python & AI Development (TensorFlow, PyTorch)", level: 95 },
-    { name: "LLMs & RAG Architectures (LangChain, ChromaDB)", level: 90 },
-    { name: "Computer Vision & Medical Imaging (OpenCV)", level: 90 },
+    { name: "Rust (Axum 0.8, SQLite WAL, Askama, HTMX)", level: 85 },
+    { name: "LLMs & RAG Architectures (LangChain, ChromaDB, FTS5)", level: 90 },
+    { name: "Computer Vision & Medical Imaging (OpenCV, DICOM / NIfTI)", level: 90 },
+    { name: "Self-Supervised Learning & Explainable AI (XAI)", level: 88 },
     { name: "Full-stack Development (FastAPI, Flask, React)", level: 88 },
     { name: "Data Science & Visualization (Power BI, Pandas)", level: 85 },
     { name: "Linux System Administration & Cloud", level: 85 },
     { name: "C# / .Net Core Development", level: 80 },
     { name: "Network Engineering & Security", level: 80 },
     { name: "Database Management (MySQL, SQLite, Vector DB)", level: 85 }
+  ],
+  certifications: [
+    "Python", "C#", "Cybersecurity", "Linux", "Power BI",
+    "Windows Server", "WordPress", "Excel", "Word", "Access", "PowerPoint"
+  ],
+  languages: [
+    { name: "Persian", level: "Native" },
+    { name: "English", level: "Professional, Technical & Scientific Publishing" }
   ],
   completed: [
     {
@@ -109,12 +123,28 @@ const initialData = {
   ],
   exp: [
     {
+      id: 101,
+      category: "work",
+      title: "Clinical Manager",
+      organization: "Ministry of Health and Medical Education of Iran (Full-time, Yazd)",
+      duration: "Aug 2023 – Jun 2025",
+      description: "<ul><li>Managed 24/7 clinic operations and a multidisciplinary team.</li><li>Achieved <strong>+80% growth</strong> in patient volume &amp; revenue and <strong>−50% reduction</strong> in waiting times.</li></ul>"
+    },
+    {
       id: 2,
       category: "work",
       title: "Data Scientist & IT Specialist",
-      organization: "Yazd University of Medical Sciences",
-      duration: "2018 - Present",
-      description: "Developing AI-driven systems for healthcare & research processes. Specializing in LLMs, RAG systems, and medical imaging data analysis."
+      organization: "Yazd University of Medical Sciences (YUMS)",
+      duration: "2018 – Present",
+      description: "9 years at YUMS managing <strong>CIS/Padvish</strong> servers, network security, clinical LLM/RAG systems, and medical imaging analytics. Deployed <strong>NOYAN</strong> alongside HIS and built the <strong>Patient Feedback System</strong> at Marvast Health Network."
+    },
+    {
+      id: 102,
+      category: "work",
+      title: "Computer Science Instructor",
+      organization: "Khamesi Mohammad Taghi Soltani Boys' School",
+      duration: "Oct 2018 – May 2019",
+      description: "Taught ICDL, Python, and Autodesk Maya (up to 50 students per class)."
     }
   ],
   edu: [
@@ -123,8 +153,8 @@ const initialData = {
       category: "education",
       title: "Master of Science in Artificial Intelligence and Robotics",
       organization: "University of Meybod",
-      duration: "2023 - 2025",
-      description: "<ul><li><strong>Academic Standing:</strong> Grade A+ (Ranked #1 in Department)</li><li><strong>Thesis Grade:</strong> 20/20 — <em>HybridCXR</em>: Triple-Backbone CNN/Transformer fusion with class-weighted focal loss for robust multi-label chest X-ray diagnosis.</li></ul>"
+      duration: "Oct 2023 – Jan 2025",
+      description: "<ul><li><strong>Academic Standing:</strong> Grade A+ (Ranked #1 in Department)</li><li><strong>Thesis Grade:</strong> 20/20 — <em>HybridCXR</em> (Supervisor: <strong>Dr. Mohsen Sardari Zarchi</strong>)</li><li><strong>Key Results:</strong> 14-class lung disease (&gt;92%), plant disease (99%), facial emotion (98%), and disease diagnosis (&gt;98%).</li></ul>"
     },
     {
       id: 5,
@@ -140,17 +170,31 @@ const initialData = {
       id: 3,
       title: "Top-Ranked Student & Outstanding Instructor",
       organization: "University of Meybod & Technical and Vocational Education Organization",
-      duration: "2024 - 2025",
+      duration: "2024 – 2025",
       description: "<ul><li>Ranked 1st in the Master's AI program (University of Meybod) with a thesis grade of 20/20.</li><li>Selected for the AI Innovation Festival for the HybridCXR project.</li><li>Awarded Outstanding Instructor in Yazd Province.</li></ul>"
+    },
+    {
+      id: 103,
+      title: "Official Commendations — Marvast Health Network Digital Transformation",
+      organization: "President of Yazd University of Medical Sciences & Governor of Yazd Province",
+      duration: "2023 – 2024",
+      description: "<p>Recognized by both the <strong>President of YUMS</strong> and the <strong>Governor of Yazd Province</strong> for leading digital transformation initiatives in the Marvast Health Network.</p>"
     }
   ],
   papers: [
     {
       id: 4,
       title: "HybridCXR: Triple-Backbone CNN/Transformer Fusion with Class-Weighted Focal Loss for Robust Multi-Label Chest X-ray Diagnosis",
-      organization: "International Journal of Intelligent Systems (Wiley) — Accepted (Manuscript #3818975)",
+      organization: "International Journal of Intelligent Systems (Wiley) — Accepted (Manuscript #3818975; DOI pending)",
       duration: "2025",
-      description: "<p>Accepted for publication in <em>International Journal of Intelligent Systems</em> (Wiley, Manuscript ID: 3818975). Triple-backbone CNN/Transformer fusion with class-weighted focal loss for robust multi-label chest X-ray diagnosis.</p><p><a href=\"/static/uploads/hybridcxr_ijis_acceptance.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-teal-600 font-semibold underline hover:text-teal-800\">View Acceptance Letter (Wiley)</a></p>"
+      description: "<p><strong>Rouhalah Ebrahimi¹</strong>, Mohsen Sardari Zarchi*¹, and Fatemeh Zare Mehrjardi¹ (<em>Department of Computer Engineering, Meybod University, Meybod, Iran</em>).<br/><em>International Journal of Intelligent Systems</em> (<strong>Wiley</strong>) — <strong>Accepted</strong> (Manuscript #3818975; DOI pending).</p><p><a href=\"/static/uploads/hybridcxr_ijis_acceptance.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-teal-600 font-semibold underline hover:text-teal-800\">View Acceptance Letter (Wiley)</a></p>"
+    },
+    {
+      id: 104,
+      title: "Self-Supervised Representation Learning for Volumetric Chest CT Scans with Risk-Sensitive Classification",
+      organization: "Manuscript in Preparation (Final Validation)",
+      duration: "2026",
+      description: "<p>In final validation / manuscript preparation (2026). Explores self-supervised volumetric representation learning paired with risk-sensitive classification for 3D chest CT scans.</p>"
     }
   ],
   demos: []
@@ -318,7 +362,10 @@ export default function App() {
       });
   }, []);
 
-  const { profile, skills, exp, edu, completed, ongoing, demos, honors, papers } = data;
+  const { profile, skills, exp, edu, completed, ongoing, demos, honors, papers, certifications = initialData.certifications, languages = initialData.languages } = data;
+  const orcidUrl = profile.orcid || "https://orcid.org/0000-0001-7814-2285";
+  const whatsappUrl = profile.whatsapp || "https://wa.me/989134544469";
+  const phoneDisplay = profile.mobile || "+989134544469";
 
   const selectedImpact = [
     {
@@ -326,40 +373,40 @@ export default function App() {
       metricLabel: "Thesis Grade · Ranked #1",
       badge: "Journal Accepted · 2025",
       title: "HybridCXR: Multi-Label Chest X-ray Diagnosis",
-      summary: "Triple-backbone CNN/Transformer fusion with class-weighted focal loss. Accepted for publication in International Journal of Intelligent Systems (Wiley, Manuscript #3818975).",
+      summary: "Triple-backbone CNN/Transformer fusion with class-weighted focal loss. Accepted in International Journal of Intelligent Systems (Wiley, Manuscript #3818975).",
       link: "/static/uploads/hybridcxr_ijis_acceptance.jpg",
       linkLabel: "Acceptance Letter",
       color: "border-t-teal-500"
+    },
+    {
+      metric: "100→25m",
+      metricLabel: "Air-Dispatch Time · 1,000+ Workers",
+      badge: "Healthcare Systems",
+      title: "HealthSphere (Esmaloon Iron Ore Mine)",
+      summary: "Industrial mine healthcare platform across 7 FastAPI/SQLite WAL microservices cutting emergency air-dispatch response from 100 to 25 minutes.",
+      link: "https://github.com/ebi19912",
+      linkLabel: "GitHub Profile",
+      color: "border-t-emerald-500"
     },
     {
       metric: "50%",
       metricLabel: "Operational Cost Reduction",
       badge: "IT & Digital Transformation",
       title: "Marvast Health Network Automation (YUMS)",
-      summary: "Streamlined regional healthcare administrative workflows using Python and C#, deployed enterprise HIS/CIS platforms, and led a 10-specialist technical team.",
+      summary: "Deployed HIS, NOYAN & Patient Feedback System, leading a 10-specialist team. Earned commendations from YUMS President & Governor of Yazd.",
       link: "#experience",
       linkLabel: "View Role",
       color: "border-t-purple-600"
     },
     {
       metric: "0.3 ms",
-      metricLabel: "GPU Inference · 10 Classes",
-      badge: "Computer Vision",
-      title: "DroneSight-AI: YOLOv8 Aerial Detection",
-      summary: "Fine-tuned Ultralytics YOLOv8 on the VisDrone benchmark dataset for real-time aerial object detection across 10 distinct classes in complex UAV conditions.",
+      metricLabel: "YOLOv8n · A100-40GB · mAP@50 28.1%",
+      badge: "Computer Vision · 3★",
+      title: "DroneSight-AI: VisDrone Aerial Detection",
+      summary: "YOLOv8n (3M params, 100 epochs on NVIDIA A100-40GB): Precision 39.9%, Recall 28.8%, across 10 VisDrone classes.",
       link: "https://github.com/ebi19912/DroneSight-AI-Advanced-Aerial-Object-Detection-using-YOLOv8-VisDrone",
       linkLabel: "GitHub Repo",
       color: "border-t-indigo-600"
-    },
-    {
-      metric: "24,000+",
-      metricLabel: "NIH Chest X-rays · 14 Pathologies",
-      badge: "Medical AI",
-      title: "ChestVision-AI: ConvNeXt-Autoencoder Fusion",
-      summary: "Dual-branch hybrid deep learning pipeline fusing unsupervised Autoencoder latent representations with ConvNeXt-Base features for multi-label thoracic diagnosis.",
-      link: "https://github.com/ebi19912/ChestVision-AI-Hybrid-ConvNeXt-Autoencoder-Fusion-for-Multi-Label-Thoracic-Disease-Diagnosis",
-      linkLabel: "GitHub Repo",
-      color: "border-t-emerald-500"
     }
   ];
 
@@ -572,6 +619,26 @@ export default function App() {
                     </a>
                   )}
 
+                  <a
+                    href={orcidUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <BiBookOpen className="text-base" />
+                    <span>ORCID</span>
+                  </a>
+
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-medium shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  >
+                    <FaWhatsapp className="text-base" />
+                    <span>WhatsApp</span>
+                  </a>
+
                   {profile.twitter && (
                     <a
                       href={profile.twitter}
@@ -606,12 +673,12 @@ export default function App() {
                     <div className="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5 sm:mt-1 leading-tight">Thesis Grade</div>
                   </div>
                   <div className="bg-slate-50/80 sm:bg-transparent p-2.5 sm:p-0 rounded-2xl text-center sm:text-left">
-                    <div className="text-xl sm:text-3xl font-extrabold text-purple-600">6+</div>
-                    <div className="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5 sm:mt-1 leading-tight">Years Exp</div>
+                    <div className="text-xl sm:text-3xl font-extrabold text-purple-600">15+</div>
+                    <div className="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5 sm:mt-1 leading-tight">Yrs IT · 6+ Yrs AI</div>
                   </div>
                   <div className="bg-slate-50/80 sm:bg-transparent p-2.5 sm:p-0 rounded-2xl text-center sm:text-left">
-                    <div className="text-xl sm:text-3xl font-extrabold text-indigo-600">10+</div>
-                    <div className="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5 sm:mt-1 leading-tight">AI & Web Apps</div>
+                    <div className="text-xl sm:text-3xl font-extrabold text-indigo-600">50+</div>
+                    <div className="text-[10px] sm:text-xs font-medium text-slate-500 mt-0.5 sm:mt-1 leading-tight">Projects · 75 Repos</div>
                   </div>
                 </div>
               </FadeInUp>
@@ -884,6 +951,46 @@ export default function App() {
               </FadeInUp>
             ))}
           </div>
+
+          {/* VERIFIED ASSESSMENTS & LANGUAGES */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mt-10 sm:mt-12">
+            <FadeInUp delay={0.1} className="lg:col-span-2">
+              <div className="h-full bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+                <div className="flex items-center gap-2.5 mb-4">
+                  <FiAward className="text-xl text-amber-500" />
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900">Verified Assessments &amp; Certifications (LinkedIn)</h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {certifications.map((cert, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-xs font-semibold"
+                    >
+                      <FiCheckCircle className="text-emerald-600 text-xs" />
+                      {cert}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </FadeInUp>
+
+            <FadeInUp delay={0.15}>
+              <div className="h-full bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs">
+                <div className="flex items-center gap-2.5 mb-4">
+                  <BiGlobe className="text-xl text-indigo-600" />
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900">Languages</h3>
+                </div>
+                <div className="space-y-3">
+                  {languages.map((lang, idx) => (
+                    <div key={idx} className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="font-bold text-sm text-slate-900">{lang.name}</div>
+                      <div className="text-xs text-slate-600 mt-0.5">{lang.level}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </FadeInUp>
+          </div>
         </section>
 
         {/* EXPERIENCE & EDUCATION TIMELINE */}
@@ -980,6 +1087,22 @@ export default function App() {
                       <span>{profile.email}</span>
                     </a>
                   )}
+                  <a
+                    href={`tel:${phoneDisplay}`}
+                    className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-white/15 border border-white/25 text-white font-bold text-xs sm:text-sm shadow hover:bg-white/25 transition"
+                  >
+                    <FiPhone className="flex-shrink-0" />
+                    <span>{phoneDisplay}</span>
+                  </a>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-green-600 text-white font-bold text-xs sm:text-sm shadow hover:bg-green-700 transition"
+                  >
+                    <FaWhatsapp className="flex-shrink-0" />
+                    <span>WhatsApp</span>
+                  </a>
                   {profile.telegram && (
                     <a
                       href={profile.telegram}
@@ -991,6 +1114,15 @@ export default function App() {
                       <span>Message on Telegram</span>
                     </a>
                   )}
+                  <a
+                    href={orcidUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-emerald-600 text-white font-bold text-xs sm:text-sm shadow hover:bg-emerald-700 transition"
+                  >
+                    <BiBookOpen className="flex-shrink-0" />
+                    <span>ORCID</span>
+                  </a>
                   {profile.twitter && (
                     <a
                       href={profile.twitter}
@@ -1019,7 +1151,9 @@ export default function App() {
           <div className="flex items-center gap-5 sm:gap-6 text-slate-600">
             <a href="/blog" className="text-xs sm:text-sm font-medium hover:text-purple-600 transition-colors">Blog</a>
             {profile.github && <a href={profile.github} target="_blank" rel="noreferrer" className="hover:text-purple-600"><FiGithub className="text-base sm:text-lg" /></a>}
-            {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer" className="hover:text-purple-600"><FiLinkedin className="text-base sm:text-lg" /></a>}
+            {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer" className="hover:text-purple-600" title="LinkedIn"><FiLinkedin className="text-base sm:text-lg" /></a>}
+            <a href={orcidUrl} target="_blank" rel="noreferrer" className="hover:text-emerald-600 font-bold text-xs" title="ORCID">ORCID</a>
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="hover:text-green-600" title="WhatsApp"><FaWhatsapp className="text-base sm:text-lg" /></a>
             {profile.telegram && <a href={profile.telegram} target="_blank" rel="noreferrer" className="hover:text-purple-600"><FaTelegramPlane className="text-base sm:text-lg" /></a>}
             {profile.twitter && <a href={profile.twitter} target="_blank" rel="noreferrer" className="hover:text-blue-500"><FiTwitter className="text-base sm:text-lg" /></a>}
             {profile.youtube && <a href={profile.youtube} target="_blank" rel="noreferrer" className="hover:text-red-600"><FaYoutube className="text-base sm:text-lg" /></a>}

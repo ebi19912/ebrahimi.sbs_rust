@@ -1,0 +1,340 @@
+use anyhow::Result;
+use sqlx::{Row, SqlitePool};
+use tracing::info;
+
+/// Idempotent content & typo cleanup migration applied on startup.
+/// Safe to run against both fresh databases and migrated legacy `database.db` files.
+pub async fn apply_checklist_updates(pool: &SqlitePool) -> Result<()> {
+    // 1. Fix LinkedIn URL / contact_info typo & ensure consistent profile metadata
+    sqlx::query(
+        r#"UPDATE profile SET
+           linkedin = 'https://www.linkedin.com/in/rouhalahebrahimi/',
+           contact_info = REPLACE(COALESCE(contact_info, ''), 'rouhalah-ebrahimi', 'rouhalahebrahimi'),
+           address = 'Yazd, Iran',
+           mobile = COALESCE(NULLIF(mobile, ''), '+989134544469'),
+           show_whatsapp = 1,
+           show_mobile = 1"#,
+    )
+    .execute(pool)
+    .await?;
+
+    // 2. Fix known typos across tables
+    let typo_fixes = [
+        ("resume_item", "title", "HibrydCXR", "HybridCXR"),
+        ("resume_item", "description", "HibrydCXR", "HybridCXR"),
+        ("resume_item", "duration", "Peresent", "Present"),
+        ("project", "title", "CoffeeSuit", "CoffeeSuite"),
+        ("project", "title", "Coffe-Platform-AI", "Coffee-Platform-AI"),
+        ("project", "short_description", "CoffeeSuit", "CoffeeSuite"),
+        ("project", "short_description", "Coffe-Platform-AI", "Coffee-Platform-AI"),
+        ("demo_site", "title", "Resturant", "Restaurant"),
+        ("demo_site", "description", "Resturant", "Restaurant"),
+    ];
+    for (table, col, bad, good) in typo_fixes {
+        let sql = format!("UPDATE {table} SET {col} = REPLACE({col}, ?, ?) WHERE {col} LIKE ?");
+        let _ = sqlx::query(&sql)
+            .bind(bad)
+            .bind(good)
+            .bind(format!("%{bad}%"))
+            .execute(pool)
+            .await;
+    }
+
+    // 3. Clean ugly demo slugs (%20, &, spaces)
+    let slug_map = [
+        ("aradgpt", "aradgpt-pro"),
+        ("chestvision", "chestvision-ai"),
+        ("ollama", "ollama-web-ui"),
+        ("fintrend", "fintrend-ai"),
+    ];
+    if let Ok(rows) = sqlx::query("SELECT id, slug FROM demo_site").fetch_all(pool).await {
+        for r in rows {
+            let id: i64 = r.get("id");
+            let slug: String = r.try_get("slug").unwrap_or_default();
+            let low = slug.to_lowercase();
+            if low.contains(' ') || low.contains("%20") || low.contains('&') {
+                for (needle, clean) in slug_map {
+                    if low.contains(needle) {
+                        let _ = sqlx::query("UPDATE demo_site SET slug = ? WHERE id = ?")
+                            .bind(clean)
+                            .bind(id)
+                            .execute(pool)
+                            .await;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // 4. Ensure M.Sc. Education record has exact dates, supervisor, and achievements
+    sqlx::query(
+        r#"UPDATE resume_item SET
+           duration = 'Oct 2023 – Jan 2025',
+           description = '<ul><li><strong>Academic Standing:</strong> Grade A+ (Ranked #1 in Department)</li><li><strong>Thesis Grade:</strong> 20/20 — <em>HybridCXR</em> (Supervisor: <strong>Dr. Mohsen Sardari Zarchi</strong>)</li><li><strong>Key Results:</strong> 14-class lung disease detection (&gt;92%), plant disease (99%), facial emotion recognition (98%), and general disease diagnosis (&gt;98%).</li></ul>'
+           WHERE category = 'education' AND (title LIKE '%Master%' OR organization LIKE '%Meybod%')"#,
+    )
+    .execute(pool)
+    .await?;
+
+    // 5. Complete Wiley citation on HybridCXR paper & ensure Manuscript in Preparation exists
+    sqlx::query(
+        r#"UPDATE resume_item SET
+           title = 'HybridCXR: Triple-Backbone CNN/Transformer Fusion with Class-Weighted Focal Loss for Robust Multi-Label Chest X-ray Diagnosis',
+           organization = 'International Journal of Intelligent Systems (Wiley) — Accepted (Manuscript #3818975; DOI pending)',
+           description = '<p><strong>Rouhalah Ebrahimi¹</strong>, Mohsen Sardari Zarchi*¹, and Fatemeh Zare Mehrjardi¹ (<em>Department of Computer Engineering, Meybod University, Meybod, Iran</em>).<br/><em>International Journal of Intelligent Systems</em> (<strong>Wiley</strong>) — <strong>Accepted</strong> (Manuscript #3818975; DOI pending).</p><p><a href="/static/uploads/hybridcxr_ijis_acceptance.jpg" target="_blank" rel="noopener noreferrer" class="text-teal-600 font-semibold underline hover:text-teal-800">View Acceptance Letter (Wiley)</a></p>'
+           WHERE category = 'paper' AND title LIKE '%HybridCXR%'"#,
+    )
+    .execute(pool)
+    .await?;
+
+    ensure_resume_item(
+        pool,
+        "paper",
+        "Self-Supervised Representation Learning for Volumetric Chest CT Scans with Risk-Sensitive Classification",
+        "Manuscript in Preparation (Final Validation)",
+        "2026",
+        "<p>In final validation / manuscript preparation (2026). Explores self-supervised volumetric representation learning paired with risk-sensitive classification for 3D chest CT diagnostics.</p>",
+    )
+    .await?;
+
+    // 6. Add official commendations honor if missing
+    ensure_resume_item(
+        pool,
+        "honor",
+        "Official Commendations — Digital Transformation in Marvast Health Network",
+        "President of Yazd University of Medical Sciences & Governor of Yazd Province",
+        "2023 – 2024",
+        "<p>Awarded official letters of commendation from both the <strong>President of Yazd University of Medical Sciences (YUMS)</strong> and the <strong>Governor of Yazd Province</strong> for leading digital transformation initiatives across the Marvast Health Network.</p>",
+    )
+    .await?;
+
+    // 7. Add missing Work Experience roles from LinkedIn
+    ensure_resume_item(
+        pool,
+        "work",
+        "Clinical Manager",
+        "Ministry of Health and Medical Education of Iran (Full-time, Yazd)",
+        "Aug 2023 – Jun 2025",
+        "<ul><li>Directed 24/7 clinical operations and a multidisciplinary healthcare team.</li><li>Delivered <strong>+80% growth</strong> in patient volume and revenue while achieving a <strong>50% reduction</strong> in patient waiting times.</li></ul>",
+    )
+    .await?;
+
+    ensure_resume_item(
+        pool,
+        "work",
+        "Data Scientist",
+        "Yazd University of Medical Sciences (YUMS)",
+        "2018 – Present",
+        "<ul><li>9 years of continuous service managing <strong>CIS/Padvish</strong> enterprise servers, network security, clinical LLM/RAG systems, and medical imaging analytics.</li></ul>",
+    )
+    .await?;
+
+    ensure_resume_item(
+        pool,
+        "work",
+        "Computer Science Instructor",
+        "Khamesi Mohammad Taghi Soltani Boys' School",
+        "Oct 2018 – May 2019",
+        "<p>Taught ICDL, Python programming, and Autodesk Maya to cohorts of up to 50 students per class.</p>",
+    )
+    .await?;
+
+    // Enrich Marvast Health Network description with NOYAN & Patient Feedback System
+    sqlx::query(
+        r#"UPDATE resume_item SET
+           description = CASE
+               WHEN description LIKE '%NOYAN%' THEN description
+               ELSE COALESCE(description, '') || '<br/>Deployed <strong>NOYAN</strong> alongside HIS and built the <strong>Patient Feedback System</strong>. Earned official commendations from the President of YUMS and the Governor of Yazd.'
+           END
+           WHERE category = 'work' AND (organization LIKE '%Marvast%' OR title LIKE '%Marvast%')"#,
+    )
+    .execute(pool)
+    .await?;
+
+    // 8. Ensure new live sites & GitHub projects exist
+    let new_projects: &[(&str, &str, &str, &str, &str, &str)] = &[
+        (
+            "AradGPT (aradgpt.ir)",
+            "completed",
+            "Live Persian AI platform aggregating 450+ models (GPT-4o, Claude 3.7, Gemini 2.5, DeepSeek R1) with PDF/Word knowledge bases, image generation, STT, and Bale payment integration.",
+            "",
+            "https://aradgpt.ir",
+            "LLM Platform,RAG,Multi-Model,SaaS",
+        ),
+        (
+            "ArtamTech (artamtech.ir)",
+            "completed",
+            "ICT training academy and course store (+1,200 graduates, 94% TVET pass rate, 13 active courses, Telegram bot @Artam_bot). Personally teach Python & AI/LLM tracks.",
+            "",
+            "https://artamtech.ir",
+            "EdTech,E-Commerce,Python,AI Training",
+        ),
+        (
+            "Test98 (test98.ir)",
+            "completed",
+            "Smart recruitment exam builder & news aggregator featuring 502 questions, 5-stage Leitner spaced repetition, T-Score normalization, 60/30/10 adaptive mixing, and @Test98_Bot.",
+            "",
+            "https://test98.ir",
+            "EdTech,FastAPI,Adaptive Testing,Telegram Bot",
+        ),
+        (
+            "AlimClinic (alimclinic.ir)",
+            "completed",
+            "Housing cooperative portal for government employees in Marvast with tracking codes, National ID / IBAN validation, and @marvastbot automation.",
+            "",
+            "https://alimclinic.ir",
+            "Web Platform,Validation,Telegram Bot",
+        ),
+        (
+            "ReyBot — AI Course Advising Agent",
+            "completed",
+            "Pure-Python single-agent academic advising system using ReAct/Tool-Calling, a deterministic RulesEngine, and pluggable Ollama/Cloud LLMs.",
+            "https://github.com/ebi19912/ReyBot",
+            "",
+            "AI Agent,ReAct,Python,Ollama",
+        ),
+        (
+            "alimclinic_rust",
+            "completed",
+            "High-performance clinic platform built with Rust, Axum 0.8, SQLite WAL, Askama SSR, HTMX, and Caddy reverse proxy.",
+            "https://github.com/ebi19912/alimclinic_rust",
+            "",
+            "Rust,Axum 0.8,SQLite WAL,HTMX",
+        ),
+        (
+            "HealthSphere — Industrial Mine Healthcare Platform",
+            "completed",
+            "Deployed for Esmaloon Iron Ore Mine (Marvast) serving 1,000+ workers. Reduced emergency air-dispatch time from 100 to 25 minutes across 7 FastAPI/SQLite WAL microservices.",
+            "https://github.com/ebi19912",
+            "",
+            "Healthcare AI,FastAPI,Microservices,SQLite WAL",
+        ),
+        (
+            "DroneSight-AI (YOLOv8n / VisDrone)",
+            "completed",
+            "YOLOv8n (3M params, 100 epochs on NVIDIA A100-40GB): mAP@50: 28.1%, Precision: 39.9%, Recall: 28.8%, 0.3 ms GPU inference across 10 VisDrone classes (3★ on GitHub).",
+            "https://github.com/ebi19912/DroneSight-AI-Advanced-Aerial-Object-Detection-using-YOLOv8-VisDrone",
+            "",
+            "YOLOv8,Computer Vision,VisDrone,A100",
+        ),
+        (
+            "AutoColor-AI",
+            "completed",
+            "Automatic image colorization CNN (333,379 params) trained on 54,637 images using Adam/MSE over 10 epochs.",
+            "https://github.com/ebi19912",
+            "",
+            "Deep Learning,Colorization,CNN,PyTorch",
+        ),
+    ];
+
+    for (title, status, desc, gh, live, tags) in new_projects {
+        ensure_project(pool, title, status, desc, gh, live, tags).await?;
+    }
+
+    // 9. Link the 7 AI notebooks directly to ebi19912/AI
+    let ai_notebooks = [
+        ("ViT-ConvNeXt-VGG", "https://github.com/ebi19912/AI"),
+        ("ConvNeXt-LungCancer-AI", "https://github.com/ebi19912/AI"),
+        ("DermatoSeg-AI", "https://github.com/ebi19912/AI"),
+        ("VisDrone-AI", "https://github.com/ebi19912/AI"),
+        ("PatternRecognition-Algorithms", "https://github.com/ebi19912/AI"),
+        ("CoMoFoD-Forensics", "https://github.com/ebi19912/AI"),
+        ("DenseNet201-DeepVision", "https://github.com/ebi19912/AI"),
+    ];
+    for (needle, url) in ai_notebooks {
+        let _ = sqlx::query(
+            "UPDATE project SET github_link = ? WHERE title LIKE ? AND (github_link IS NULL OR github_link = '' OR github_link = 'https://github.com/ebi19912')",
+        )
+        .bind(url)
+        .bind(format!("%{needle}%"))
+        .execute(pool)
+        .await;
+    }
+
+    // 10. Ensure new requested skills exist
+    let new_skills = [
+        ("Rust (Axum 0.8)", 85),
+        ("DICOM / NIfTI Medical Imaging", 90),
+        ("Self-Supervised Learning", 88),
+        ("Explainable AI (XAI)", 88),
+    ];
+    for (name, level) in new_skills {
+        let exists: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM skill WHERE name = ?")
+            .bind(name)
+            .fetch_one(pool)
+            .await?;
+        if exists == 0 {
+            sqlx::query(r#"INSERT INTO skill (name, level, "order") VALUES (?, ?, 0)"#)
+                .bind(name)
+                .bind(level)
+                .execute(pool)
+                .await?;
+        }
+    }
+
+    info!("Checklist content updates & typo fixes applied idempotently.");
+    Ok(())
+}
+
+async fn ensure_resume_item(
+    pool: &SqlitePool,
+    category: &str,
+    title: &str,
+    organization: &str,
+    duration: &str,
+    description: &str,
+) -> Result<()> {
+    let exists: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM resume_item WHERE category = ? AND title = ?",
+    )
+    .bind(category)
+    .bind(title)
+    .fetch_one(pool)
+    .await?;
+    if exists == 0 {
+        sqlx::query(
+            r#"INSERT INTO resume_item (category, title, organization, duration, description, "order")
+               VALUES (?, ?, ?, ?, ?, 0)"#,
+        )
+        .bind(category)
+        .bind(title)
+        .bind(organization)
+        .bind(duration)
+        .bind(description)
+        .execute(pool)
+        .await?;
+    }
+    Ok(())
+}
+
+async fn ensure_project(
+    pool: &SqlitePool,
+    title: &str,
+    status: &str,
+    short_description: &str,
+    github_link: &str,
+    live_link: &str,
+    tags: &str,
+) -> Result<()> {
+    let key = title.split('(').next().unwrap_or(title).trim();
+    let exists: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM project WHERE title LIKE ?")
+        .bind(format!("%{key}%"))
+        .fetch_one(pool)
+        .await?;
+    if exists == 0 {
+        sqlx::query(
+            r#"INSERT INTO project (title, status, short_description, github_link, live_link, tags, "order")
+               VALUES (?, ?, ?, ?, ?, ?, 0)"#,
+        )
+        .bind(title)
+        .bind(status)
+        .bind(short_description)
+        .bind(github_link)
+        .bind(live_link)
+        .bind(tags)
+        .execute(pool)
+        .await?;
+    }
+    Ok(())
+}

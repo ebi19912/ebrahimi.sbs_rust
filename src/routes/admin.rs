@@ -69,6 +69,12 @@ pub async fn admin_analytics(
         .fetch_one(&state.pool)
         .await
         .unwrap_or(0);
+    let today_views: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM page_visits WHERE is_bot = 0 AND date(timestamp) = date('now')",
+    )
+    .fetch_one(&state.pool)
+    .await
+    .unwrap_or(0);
 
     let recent_visits = sqlx::query_as::<_, PageVisit>(&format!(
         "SELECT * FROM page_visits {bot_clause} ORDER BY id DESC LIMIT 100"
@@ -83,6 +89,7 @@ pub async fn admin_analytics(
             context! {
                 total_visits => total_visits,
                 unique_visitors => unique_visitors,
+                today_views => today_views,
                 bot_visits => bot_visits,
                 recent_visits => recent_visits,
                 days => q.days,

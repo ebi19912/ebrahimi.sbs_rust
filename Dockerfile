@@ -25,6 +25,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xz-utils \
     fonts-liberation \
     fonts-dejavu \
+    docker.io \
+    fail2ban \
+    ufw \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Typst CLI (single static binary for ultra-fast PDF generation)

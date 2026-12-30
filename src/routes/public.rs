@@ -105,7 +105,29 @@ async fn serve_file_bytes(path: &std::path::Path) -> Response {
     }
 }
 
-pub async fn api_portfolio(State(state): State<AppState>) -> Json<Value> {
+pub async fn api_locale(headers: HeaderMap) -> Json<Value> {
+    let country = headers
+        .get("cf-ipcountry")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.trim().to_uppercase())
+        .unwrap_or_else(|| "XX".to_string());
+    let accept_fa = headers
+        .get(header::ACCEPT_LANGUAGE)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_lowercase().starts_with("fa"))
+        .unwrap_or(false);
+    let suggested_lang = if country == "IR" || (country == "XX" && accept_fa) {
+        "fa"
+    } else {
+        "en"
+    };
+    Json(json!({
+        "country_code": country,
+        "suggested_lang": suggested_lang,
+    }))
+}
+
+pub async fn api_portfolio(State(state): State<AppState>, headers: HeaderMap) -> Json<Value> {
     let profile = sqlx::query_as::<_, Profile>("SELECT * FROM profile LIMIT 1")
         .fetch_optional(&state.pool)
         .await
@@ -166,6 +188,22 @@ pub async fn api_portfolio(State(state): State<AppState>) -> Json<Value> {
     .await
     .unwrap_or_default();
 
+    let visitor_country = headers
+        .get("cf-ipcountry")
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.trim().to_uppercase())
+        .unwrap_or_else(|| "XX".to_string());
+    let accept_fa = headers
+        .get(header::ACCEPT_LANGUAGE)
+        .and_then(|v| v.to_str().ok())
+        .map(|s| s.to_lowercase().starts_with("fa"))
+        .unwrap_or(false);
+    let suggested_lang = if visitor_country == "IR" || (visitor_country == "XX" && accept_fa) {
+        "fa"
+    } else {
+        "en"
+    };
+
     Json(json!({
         "profile": profile.unwrap_or_default(),
         "ongoing": ongoing,
@@ -176,6 +214,8 @@ pub async fn api_portfolio(State(state): State<AppState>) -> Json<Value> {
         "papers": papers,
         "skills": skills,
         "demos": demos,
+        "visitor_country": visitor_country,
+        "suggested_lang": suggested_lang,
     }))
 }
 

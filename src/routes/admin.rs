@@ -26,9 +26,122 @@ pub async fn admin_dashboard(State(state): State<AppState>, jar: CookieJar) -> R
     if !is_authenticated(&jar, &state.config.session_secret) {
         return Redirect::to("/login").into_response();
     }
+    let session = get_session(&jar, &state.config.session_secret);
+    let uname = session.map(|s| s.username).unwrap_or_else(|| "Admin".to_string());
     let (jar, messages) = pop_flashes(jar, &state.config.session_secret);
+
+    let total_visits: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM page_visits WHERE is_bot = 0")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let unique_visitors: i64 = sqlx::query_scalar("SELECT COUNT(DISTINCT visitor_hash) FROM page_visits WHERE is_bot = 0")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let today_views: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM page_visits WHERE is_bot = 0 AND date(timestamp) = date('now')")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let bot_visits: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM page_visits WHERE is_bot = 1")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let projects_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM project")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let demos_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM demo_site WHERE is_active = 1")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let skills_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM skill")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let resume_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM resume_item")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let blog_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM blog_post")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+    let tutorials_count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM tutorial_topics")
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+
+    let (ai_used, ai_max) = match get_ai_settings(&state.pool, &state.config).await {
+        Ok(ai) => (
+            ai.used_chat_requests.unwrap_or(0) + ai.used_resume_requests.unwrap_or(0),
+            ai.max_chat_requests.unwrap_or(50) + ai.max_resume_requests.unwrap_or(10),
+        ),
+        Err(_) => (0, 60),
+    };
+
+    let recent_visits = sqlx::query_as::<_, PageVisit>(
+        "SELECT * FROM page_visits WHERE is_bot = 0 ORDER BY id DESC LIMIT 6",
+    )
+    .fetch_all(&state.pool)
+    .await
+    .unwrap_or_default();
+
+    // Last 7 days daily traffic bars for Dashboard4 chart
+    let mut daily_bars: Vec<Value> = Vec::with_capacity(7);
+    let mut max_day_count: i64 = 1;
+    for offset in (0..7).rev() {
+        let day_label: String = sqlx::query_scalar(&format!(
+            "SELECT strftime('%b %d', date('now', '-{offset} days'))"
+        ))
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or_else(|_| format!("D-{offset}"));
+        let cnt: i64 = sqlx::query_scalar(&format!(
+            "SELECT COUNT(*) FROM page_visits WHERE is_bot = 0 AND date(timestamp) = date('now', '-{offset} days')"
+        ))
+        .fetch_one(&state.pool)
+        .await
+        .unwrap_or(0);
+        if cnt > max_day_count {
+            max_day_count = cnt;
+        }
+        daily_bars.push(json!({ "label": day_label, "count": cnt, "is_today": offset == 0 }));
+    }
+    for bar in &mut daily_bars {
+        let c = bar["count"].as_i64().unwrap_or(0);
+        let pct = ((c as f64 / max_day_count as f64) * 100.0).round().max(8.0) as i64;
+        bar["pct"] = json!(pct);
+    }
+
+    let profile = sqlx::query_as::<_, Profile>("SELECT * FROM profile LIMIT 1")
+        .fetch_optional(&state.pool)
+        .await
+        .ok()
+        .flatten();
+
     let html = state
-        .render_template("admin_dashboard.html", context! { messages => messages })
+        .render_template(
+            "admin_dashboard.html",
+            context! {
+                messages => messages,
+                username => uname,
+                profile => profile,
+                total_visits => total_visits,
+                unique_visitors => unique_visitors,
+                today_views => today_views,
+                bot_visits => bot_visits,
+                projects_count => projects_count,
+                demos_count => demos_count,
+                skills_count => skills_count,
+                resume_count => resume_count,
+                blog_count => blog_count,
+                tutorials_count => tutorials_count,
+                ai_used => ai_used,
+                ai_max => ai_max,
+                recent_visits => recent_visits,
+                daily_bars => daily_bars,
+            },
+        )
         .unwrap_or_else(|e| format!("Template error: {e}"));
     (jar, Html(html)).into_response()
 }
@@ -329,12 +442,14 @@ pub async fn admin_account_get(State(state): State<AppState>, jar: CookieJar) ->
         return Redirect::to("/login").into_response();
     }
     let session = get_session(&jar, &state.config.session_secret);
+    let uname = session.map(|s| s.username).unwrap_or_else(|| "admin".to_string());
     let (jar, messages) = pop_flashes(jar, &state.config.session_secret);
     let html = state
         .render_template(
             "admin_account.html",
             context! {
-                username => session.map(|s| s.username).unwrap_or_default(),
+                username => uname,
+                current_user => json!({ "username": uname }),
                 messages => messages,
             },
         )

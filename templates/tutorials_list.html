@@ -1,0 +1,41 @@
+{% extends "_public_base.html" %}
+{% set active_nav = "tutorials" %}
+
+{% block title %}Tutorials &amp; Courses — {{ profile.full_name if profile and profile.full_name else 'Rouhalah Ebrahimi' }}{% endblock %}
+
+{% block content %}
+<div class="site-container">
+  <section class="page-hero">
+    <span class="eyebrow"><i class="bi bi-code-square"></i> <span data-i18n="tutEyebrow">Structured Learning</span></span>
+    <h1 data-i18n="tutTitle">Tutorials &amp; Technical Courses</h1>
+    <p data-i18n="tutSub">Hands-on guides and curriculum notes covering Python engineering, deep learning, RAG pipelines, and systems administration.</p>
+  </section>
+
+  {% if topics %}
+  <div class="card-grid">
+    {% for t in topics %}
+    <a href="/tutorials/{{ t.slug }}" class="editorial-card">
+      <div>
+        <div style="width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:1.35rem;margin-bottom:1rem;">
+          <i class="bi {{ t.icon if t.icon else 'bi-journal-code' }}"></i>
+        </div>
+        <h2>{{ t.title }}</h2>
+        <p>{{ t.description if t.description else '' }}</p>
+      </div>
+      <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border);color:var(--accent);font-weight:600;font-size:0.875rem;display:inline-flex;align-items:center;gap:0.35rem;">
+        <span data-i18n="tutStart">Start Learning</span>
+        <i class="bi bi-arrow-left-short" style="font-size:1.1rem;"></i>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-journal-code" style="font-size:2rem;color:var(--accent);display:block;margin-bottom:0.75rem;"></i>
+    <h3 data-i18n="tutEmptyTitle">No tutorials published yet</h3>
+    <p style="max-width:460px;margin:0 auto 1.25rem;" data-i18n="tutEmptySub">Structured learning tracks for Python, Applied AI, and Rust are being prepared.</p>
+    <a href="/" class="btn-editorial-outline" data-i18n="backPortfolio">Back to Portfolio</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

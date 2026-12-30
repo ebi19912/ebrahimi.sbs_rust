@@ -1,40 +1,46 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blog - {{ profile.full_name if profile else 'Portfolio' }}</title>
-    {% if profile and profile.favicon %}
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='uploads/' + profile.favicon) }}">
-    {% else %}
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    {% endif %}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container mt-5">
-        <h1 class="mb-4">Blog</h1>
-        <a href="/" class="btn btn-outline-secondary mb-4">Back to Home</a>
-        <div class="row">
-            {% for post in posts %}
-            <div class="col-md-6 mb-4">
-                <div class="card h-100 shadow-sm">
-                    {% if post.cover_image %}
-                    <img src="{{ url_for('static', filename='uploads/' + post.cover_image) }}" class="card-img-top" alt="{{ post.title }}" style="height: 200px; object-fit: cover;">
-                    {% endif %}
-                    <div class="card-body">
-                        <h5 class="card-title">{{ post.title }}</h5>
-                        <p class="card-text text-muted small">{{ post.created_at.strftime('%B %d, %Y') }}</p>
-                        <p class="card-text">{{ post.excerpt }}</p>
-                        <a href="{{ url_for('blog_post', slug=post.slug) }}" class="btn btn-primary">Read More</a>
-                    </div>
-                </div>
-            </div>
-            {% else %}
-            <div class="col-12"><p>No blog posts yet.</p></div>
-            {% endfor %}
-        </div>
-    </div>
-</body>
-</html>
+{% extends "_public_base.html" %}
+{% set active_nav = "blog" %}
+
+{% block title %}Blog — {{ profile.full_name if profile and profile.full_name else 'Rouhalah Ebrahimi' }}{% endblock %}
+
+{% block content %}
+<div class="site-container">
+  <section class="page-hero">
+    <span class="eyebrow"><i class="bi bi-journal-text"></i> <span data-i18n="blogEyebrow">Technical Writing</span></span>
+    <h1 data-i18n="blogTitle">Blog &amp; Engineering Notes</h1>
+    <p data-i18n="blogSub">Essays on medical computer vision, asymmetric clinical metrics, enterprise data governance, RAG architectures, and Python/Rust systems.</p>
+  </section>
+
+  {% if posts %}
+  <div class="card-grid">
+    {% for post in posts %}
+    <article class="editorial-card">
+      <div>
+        {% if post.cover_image %}
+        <img src="{{ url_for('static', filename='uploads/' + post.cover_image) }}" class="editorial-card-cover" alt="{{ post.title }}">
+        {% endif %}
+        <div class="meta-mono" dir="ltr" style="display:inline-block;">{{ post.created_at | format_datetime if post.created_at else '' }}</div>
+        <h2>{{ post.title }}</h2>
+        {% if post.excerpt %}
+        <p>{{ post.excerpt }}</p>
+        {% endif %}
+      </div>
+      <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+        <a href="{{ url_for('blog_post', slug=post.slug) }}" style="color:var(--accent);font-weight:600;font-size:0.875rem;display:inline-flex;align-items:center;gap:0.35rem;">
+          <span data-i18n="blogReadMore">Read Article</span>
+          <i class="bi bi-arrow-left-short" style="font-size:1.1rem;"></i>
+        </a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-feather" style="font-size:2rem;color:var(--accent);display:block;margin-bottom:0.75rem;"></i>
+    <h3 data-i18n="blogEmptyTitle">No published articles yet</h3>
+    <p style="max-width:460px;margin:0 auto 1.25rem;" data-i18n="blogEmptySub">Technical deep dives on clinical AI, RAG architecture, and Rust systems will appear here soon.</p>
+    <a href="/" class="btn-editorial-outline" data-i18n="backPortfolio">Back to Portfolio</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

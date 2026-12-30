@@ -41,6 +41,7 @@ COPY --from=rust-builder /app/target/release/ebrahimi_website_rust /app/ebrahimi
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 COPY templates /app/templates
 COPY static /app/static
+COPY assets /app/assets
 COPY typst /app/typst
 
 RUN mkdir -p /app/instance /app/static/uploads /app/static/demos

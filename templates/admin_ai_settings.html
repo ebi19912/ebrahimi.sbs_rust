@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Settings - Admin Panel</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <style>
         body { background-color: #f1f5f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .card-custom { border: none; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); background: #ffffff; }
@@ -32,6 +32,11 @@
             margin-bottom: 20px;
         }
     </style>
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/static/css/fonts.css">
+    <link rel="stylesheet" href="/static/css/admin-theme.css?v=2">
+    <script src="/static/js/theme-sync.js?v=2"></script>
+    <script src="/static/js/admin-shell.js?v=2" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-dark navbar-custom shadow-sm">
@@ -228,7 +233,7 @@
 
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script>
         function setResumeModel(modelName) {
             document.getElementById('resumeModelName').value = modelName;
@@ -254,6 +259,10 @@ if(topBtn) {
     });
 }
 </script>
+    <button type="button" class="adm-theme-fab" data-theme-toggle aria-label="Toggle color theme" title="Toggle color theme">
+      <span data-icon-sun style="display:none;"><i class="bi bi-sun"></i></span>
+      <span data-icon-moon><i class="bi bi-moon"></i></span>
+    </button>
 </body>
 </html>
 

@@ -1,40 +1,187 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Vazirmatn", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Vazirmatn", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Native color-scheme cascade synchronized with <meta name="color-scheme"> */
+:root {
+  color-scheme: light dark;
+  --surface-page: light-dark(#fafafa, #09090b);
+  --surface-elevated: light-dark(#ffffff, #111114);
+  --surface-subtle: light-dark(#f4f4f5, #18181b);
+  --ink-primary: light-dark(#09090b, #fafafa);
+  --ink-secondary: light-dark(#52525b, #a1a1aa);
+  --border-hairline: light-dark(#e4e4e7, #27272a);
+  --accent-indigo: light-dark(#4f46e5, #818cf8);
+  --accent-teal: light-dark(#0d9488, #2dd4bf);
+  --grid-dot: light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.06));
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Unified Persian Typography — override Tailwind font tokens so ZERO Tahoma/system fallback appears */
+html[lang="fa"] {
+  --font-sans: "Vazirmatn", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Vazirmatn", "JetBrains Mono", ui-monospace, monospace;
+}
+
+html[lang="fa"] body {
+  font-family: var(--font-sans);
+  line-height: 1.85;
+  font-feature-settings: "ss01" on;
+}
+
+html[lang="fa"] h1,
+html[lang="fa"] h2,
+html[lang="fa"] h3,
+html[lang="fa"] h4 {
+  line-height: 1.38;
+}
+
+/* Connected Persian script MUST NOT use positive/negative tracking */
+html[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+
+/* Preserve clean Latin typography inside explicitly LTR technical cards/metrics */
+html[dir="rtl"] [dir="ltr"] {
+  font-family: "Plus Jakarta Sans", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: normal;
+  line-height: 1.6;
+}
+
+html[dir="rtl"] [dir="ltr"].font-mono,
+html[dir="rtl"] [dir="ltr"] .font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html[dir="rtl"] .rich-copy ul {
+  padding-left: 0;
+  padding-right: 1.15rem;
+}
+
+html[dir="rtl"] [dir="ltr"] .rich-copy ul {
+  padding-left: 1.15rem;
+  padding-right: 0;
+}
+
 html {
-  overflow-x: hidden;
   max-width: 100%;
-  width: 100%;
+  overflow-x: clip;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  overflow-x: hidden;
-  max-width: 100%;
-  width: 100%;
   margin: 0;
   padding: 0;
-  position: relative;
-  background-color: #F8FAFC;
-  color: #1e293b;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
 }
 
-#root {
-  overflow-x: hidden;
-  max-width: 100%;
+/* Subtle architectural editorial background grid for Hero */
+.editorial-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Accessible focus rings */
+:where(a:any-link, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--accent-indigo);
+  outline-offset: 2px;
+}
+
+/* Skip link utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> modal scroll containment & subtle top-layer animation */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(780px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
   width: 100%;
+  overflow: visible;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
+dialog::backdrop {
+  background: rgba(9, 9, 11, 0.62);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
-ul, ol {
-  padding-left: 1.25rem;
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  @starting-style {
+    dialog:modal {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+  }
 }
 
-li {
-  word-break: break-word;
-  overflow-wrap: anywhere;
+/* Rich HTML content inside resume descriptions & project details */
+.rich-copy ul {
+  list-style-type: disc;
+  padding-left: 1.15rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.rich-copy li + li {
+  margin-top: 0.25rem;
+}
+
+.rich-copy p + p {
+  margin-top: 0.5rem;
+}
+
+.rich-copy a {
+  color: var(--accent-indigo);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rich-copy a:hover {
+  opacity: 0.85;
 }

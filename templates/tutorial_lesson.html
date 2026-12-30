@@ -1,0 +1,31 @@
+{% extends "_public_base.html" %}
+{% set active_nav = "tutorials" %}
+
+{% block title %}{{ lesson.title }} — {{ topic.title }}{% endblock %}
+
+{% block content %}
+<div class="site-container-narrow" style="padding-top:2.5rem;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+    <a href="/tutorials/{{ topic.slug }}" class="btn-editorial-outline">
+      <i class="bi bi-arrow-right"></i>
+      <span>{{ topic.title }}</span>
+    </a>
+    <a href="/tutorials" class="btn-editorial-outline" data-i18n="tutAllTracks">All Tracks</a>
+  </div>
+
+  <article class="article-surface">
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;">
+      <span class="eyebrow">{{ topic.title }}</span>
+      <span class="meta-mono"><span data-i18n="tutEstRead">Estimated read:</span> {{ lesson.estimated_read_time if lesson.estimated_read_time else '5 min' }}</span>
+    </div>
+
+    <h1 style="margin:0 0 1.5rem;font-size:clamp(1.6rem,3vw,2.25rem);font-weight:800;line-height:1.25;">
+      {{ lesson.title }}
+    </h1>
+
+    <div class="article-prose">
+      {{ lesson.content | safe }}
+    </div>
+  </article>
+</div>
+{% endblock %}

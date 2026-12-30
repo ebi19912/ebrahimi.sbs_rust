@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('color-scheme');
+        var scheme = stored === 'dark' || stored === 'light' ? stored : 'light dark';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = scheme;
+        var isDark = scheme === 'dark' || (scheme === 'light dark' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+
+        var lang = localStorage.getItem('site-lang');
+        if (lang !== 'fa' && lang !== 'en') {
+          var navFa = (navigator.language || '').toLowerCase().indexOf('fa') === 0;
+          var tzFa = false;
+          try { tzFa = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Tehran'; } catch (e) {}
+          lang = (navFa || tzFa) ? 'fa' : 'en';
+        }
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      } catch (e) {}
+    })();
+  </script>
+  <title>{% block title %}{{ profile.full_name if profile and profile.full_name else 'Rouhalah Ebrahimi' }}{% endblock %}</title>
+  {% if profile and profile.favicon %}
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='uploads/' + profile.favicon) }}">
+  {% else %}
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  {% endif %}
+  <link rel="stylesheet" href="/static/css/fonts.css?v=4">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/site-theme.css?v=4">
+  <script src="/static/js/theme-sync.js?v=4" defer></script>
+  <script src="/static/js/public-i18n.js?v=4" defer></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-container site-header-inner">
+      <a href="/" class="site-brand">
+        <span class="site-brand-mark">RE</span>
+        <span>
+          <span data-i18n="brandName">{{ profile.full_name if profile and profile.full_name else 'Rouhalah Ebrahimi' }}</span>
+          <span class="site-brand-sub" data-i18n="brandRole">AI &amp; Software Architect</span>
+        </span>
+      </a>
+
+      <!-- Exact 1:1 Navbar matching React Portfolio SPA -->
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/#about" data-i18n="navAbout">About</a>
+        <a href="/#impact" data-i18n="navImpact">Impact</a>
+        <a href="/#research" data-i18n="navResearch">Research</a>
+        <a href="/#projects" data-i18n="navProjects">Projects</a>
+        <a href="/#skills" data-i18n="navSkills">Skills</a>
+        <a href="/#experience" data-i18n="navExperience">Experience</a>
+        <a href="/#contact" data-i18n="navContact">Contact</a>
+        <a href="/blog" class="{% if active_nav == 'blog' %}active{% endif %}" data-i18n="navBlog">Blog</a>
+        <a href="/tutorials" class="{% if active_nav == 'tutorials' %}active{% endif %}" data-i18n="navTutorials">Tutorials</a>
+      </nav>
+
+      <div class="site-header-actions">
+        <button type="button" class="lang-toggle-btn" data-lang-toggle aria-label="Toggle language">
+          <i class="bi bi-globe2" style="color:var(--accent);"></i>
+          <span data-lang-toggle-label>فارسی</span>
+        </button>
+
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Toggle color theme">
+          <span data-icon-sun style="display:none;"><i class="bi bi-sun"></i></span>
+          <span data-icon-moon><i class="bi bi-moon"></i></span>
+        </button>
+
+        <a href="/download_resume" class="btn-editorial-primary site-resume-desktop">
+          <i class="bi bi-download"></i>
+          <span data-i18n="navResume">Resume</span>
+        </a>
+
+        <button type="button" id="site-mobile-menu-btn" class="site-mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+          <i class="bi bi-list"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile 2-Column Drawer matching React Portfolio SPA -->
+    <nav id="site-mobile-drawer" class="site-mobile-drawer" aria-label="Mobile">
+      <div class="site-mobile-drawer-grid">
+        <a href="/#about" data-i18n="navAbout">About</a>
+        <a href="/#impact" data-i18n="navImpact">Impact</a>
+        <a href="/#research" data-i18n="navResearch">Research</a>
+        <a href="/#projects" data-i18n="navProjects">Projects</a>
+        <a href="/#skills" data-i18n="navSkills">Skills</a>
+        <a href="/#experience" data-i18n="navExperience">Experience</a>
+        <a href="/#contact" data-i18n="navContact">Contact</a>
+        <a href="/blog" class="{% if active_nav == 'blog' %}active{% endif %}" data-i18n="navBlog">Blog</a>
+        <a href="/tutorials" class="{% if active_nav == 'tutorials' %}active{% endif %}" data-i18n="navTutorials">Tutorials</a>
+        <a href="/download_resume" style="grid-column:span 2;justify-content:center;background:var(--text-primary);color:var(--bg-page);font-weight:700;margin-top:0.25rem;">
+          <i class="bi bi-download" style="margin-inline-end:0.4rem;"></i>
+          <span data-i18n="navResume">Resume</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-container site-footer-inner">
+      <div>
+        <strong style="color:var(--text-primary);" data-i18n="brandName">{{ profile.full_name if profile and profile.full_name else 'Rouhalah Ebrahimi' }}</strong>
+        <div class="meta-mono" style="margin-top:0.2rem;" data-i18n="footerRights">© 2026 All Rights Reserved.</div>
+      </div>
+      <nav class="site-footer-links" aria-label="Footer">
+        <a href="/" data-i18n="footerPortfolio">Portfolio</a>
+        <a href="/blog" data-i18n="navBlog">Blog</a>
+        <a href="/tutorials" data-i18n="navTutorials">Tutorials</a>
+        <a href="https://orcid.org/0000-0001-7814-2285" target="_blank" rel="noopener noreferrer" dir="ltr">ORCID</a>
+        <a href="https://github.com/ebi19912" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        <a href="https://www.linkedin.com/in/rouhalahebrahimi/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+        <a href="mailto:ebrahimirohollah@gmail.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,253 +1,419 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    <style>
-        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        .card-box { 
-            border: none;
-            border-radius: 15px; 
-            transition: all 0.3s ease; 
-            height: 100%;
-        }
-        .card-box:hover { 
-            transform: translateY(-10px); 
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
-        }
-        .icon-big { font-size: 3.5rem; margin-bottom: 15px; display: block; }
-        .ai-gradient {
-            background: linear-gradient(135deg, #ffffff 0%, #e3f2fd 100%);
-            border: 1px solid #bbdefb;
-        }
-        .manual-gradient {
-            background: linear-gradient(135deg, #ffffff 0%, #f8d7da 100%);
-            border: 1px solid #f5c2c7;
-        }
-        .navbar-custom {
-            background-color: #212529;
-            padding: 15px 0;
-            margin-bottom: 40px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('color-scheme');
+        var scheme = stored === 'dark' || stored === 'light' ? stored : 'light dark';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = scheme;
+        var isDark = scheme === 'dark' || (scheme === 'light dark' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <title>Admin Dashboard — ebrahimi.sbs</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/css/fonts.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/static/css/admin-theme.css?v=2">
+  <script src="/static/js/theme-sync.js?v=2"></script>
+  <script src="/static/js/admin-shell.js?v=2" defer></script>
 </head>
 <body>
-    <nav class="navbar navbar-dark navbar-custom shadow-sm">
-        <div class="container">
-            <span class="navbar-brand mb-0 h1 fw-bold"><i class="bi bi-shield-lock"></i> Admin Panel</span>
-            <div>
-                <a href="{{ url_for('admin_server') }}" class="btn btn-danger btn-sm me-2 fw-bold text-white shadow-sm">
-                    <i class="bi bi-shield-shaded"></i> Server & Security
-                </a>
-                <a href="{{ url_for('admin_analytics') }}" class="btn btn-primary btn-sm me-2 fw-bold">
-                    <i class="bi bi-graph-up-arrow"></i> Analytics
-                </a>
-                <a href="{{ url_for('admin_account') }}" class="btn btn-warning btn-sm me-2 fw-bold">
-                    <i class="bi bi-gear-fill"></i> Settings
-                </a>
-                <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm fw-bold">
-                    <i class="bi bi-box-arrow-right"></i> Logout
-                </a>
-            </div>
-        </div>
-    </nav>
+  <div class="d4-app">
+    <div class="d4-backdrop" id="d4-backdrop"></div>
+    <!-- Expanded Labeled Left Sidebar (Desktop) / Slide-over Drawer (Mobile) -->
+    <aside class="d4-rail" id="d4-rail" aria-label="Admin navigation">
+      <div class="d4-rail-header">
+        <a href="{{ url_for('admin_dashboard') }}" class="d4-rail-brand-wrap">
+          <span class="d4-rail-brand">RE</span>
+          <span class="d4-rail-brand-text">
+            <span class="d4-rail-brand-title">Admin Console</span>
+            <span class="d4-rail-brand-sub">ebrahimi.sbs</span>
+          </span>
+        </a>
+        <button type="button" class="d4-rail-close" data-close-rail aria-label="Close sidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
 
-    <div class="container">
-        <div class="row mb-5">
-            <div class="col-12 text-center text-md-start">
-                <h2 class="fw-bold text-dark">Portfolio Management Dashboard</h2>
-                <p class="text-muted">Welcome, modify your content, monitor visitor analytics, and manage AI settings below.</p>
-            </div>
+      <nav class="d4-rail-nav">
+        <div class="d4-rail-section">Overview</div>
+        <a class="d4-rail-link is-active" href="{{ url_for('admin_dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_analytics') }}"><i class="bi bi-bar-chart-line"></i><span>Visitor Analytics</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_server') }}"><i class="bi bi-shield-check"></i><span>Server &amp; Security</span></a>
+
+        <div class="d4-rail-section">Content CMS</div>
+        <a class="d4-rail-link" href="{{ url_for('edit_profile') }}"><i class="bi bi-person-badge"></i><span>Profile &amp; Bio</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_projects_list') }}"><i class="bi bi-kanban"></i><span>Projects</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_resume_list') }}"><i class="bi bi-mortarboard"></i><span>Resume &amp; Papers</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_skills') }}"><i class="bi bi-lightning-charge"></i><span>Skills</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_demos') }}"><i class="bi bi-window-stack"></i><span>Live Demos</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_blog_list') }}"><i class="bi bi-journal-text"></i><span>Blog Posts</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_tutorial_topics') }}"><i class="bi bi-code-square"></i><span>Tutorials</span></a>
+
+        <div class="d4-rail-section">AI &amp; Resume Tools</div>
+        <a class="d4-rail-link" href="{{ url_for('ai_resume_start') }}"><i class="bi bi-stars"></i><span>AI Resume Tailor</span></a>
+        <a class="d4-rail-link" href="{{ url_for('manual_resume_builder') }}"><i class="bi bi-sliders"></i><span>Manual Builder</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_resume_templates') }}"><i class="bi bi-palette"></i><span>Resume Templates</span></a>
+        <a class="d4-rail-link" href="{{ url_for('admin_ai_settings') }}"><i class="bi bi-robot"></i><span>AI Settings</span></a>
+      </nav>
+
+      <div class="d4-rail-bottom">
+        <a class="d4-rail-link" href="{{ url_for('admin_account') }}"><i class="bi bi-gear"></i><span>Account Security</span></a>
+        <button type="button" class="d4-rail-link" data-theme-toggle aria-label="Toggle color theme">
+          <span data-icon-sun style="display:none;align-items:center;gap:10px;"><i class="bi bi-sun"></i><span>Light Mode</span></span>
+          <span data-icon-moon style="display:inline-flex;align-items:center;gap:10px;"><i class="bi bi-moon"></i><span>Dark Mode</span></span>
+        </button>
+        <a class="d4-rail-link" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="d4-main">
+      <!-- Top Greeting & Action Bar -->
+      <header class="d4-topbar">
+        <div class="d4-greeting-wrap">
+          <button type="button" class="d4-icon-btn d4-mobile-menu-btn" data-toggle-rail aria-label="Toggle menu">
+            <i class="bi bi-list"></i>
+          </button>
+          <h1 class="d4-greeting">Welcome back, {{ profile.full_name.split(' ')[0] if profile and profile.full_name else username }}</h1>
+          <span class="d4-pill-badge"><i class="bi bi-cpu"></i> Rust · Axum · SQLite WAL</span>
         </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-            {% for category, message in messages %}
-              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div class="d4-topbar-right">
+          <button type="button" class="d4-search-btn" data-open-cmd>
+            <span><i class="bi bi-search me-2"></i>Search pages, actions...</span>
+            <span class="d4-kbd">⌘K</span>
+          </button>
+          <a href="{{ url_for('refresh_ai_knowledge') }}" class="d4-icon-btn" title="Sync AI Knowledge Base" aria-label="Sync AI Knowledge Base">
+            <i class="bi bi-database-check"></i>
+          </a>
+          <a href="{{ url_for('index') }}" target="_blank" class="d4-icon-btn" title="View Live Website" aria-label="View Live Website">
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+          <a href="{{ url_for('new_project') }}" class="d4-btn-dark">
+            <i class="bi bi-plus-lg"></i>
+            <span>New Project</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Clean Sub-tab Navigation -->
+      <div class="d4-tabs">
+        <div class="d4-tab-list">
+          <a href="{{ url_for('admin_dashboard') }}" class="d4-tab is-active">Overview</a>
+          <a href="{{ url_for('admin_projects_list') }}" class="d4-tab">Content CMS</a>
+          <a href="{{ url_for('ai_resume_start') }}" class="d4-tab">AI Career Suite</a>
+          <a href="{{ url_for('admin_server') }}" class="d4-tab">Server &amp; Security</a>
+          <a href="{{ url_for('admin_analytics') }}" class="d4-tab">Analytics</a>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="{{ url_for('export_analytics') }}" class="d4-btn-soft">
+            <i class="bi bi-download"></i>
+            <span>Export CSV</span>
+          </a>
+          <a href="{{ url_for('download_resume') }}" class="d4-btn-soft">
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span>Live Resume PDF</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- ROW 1: Hero Pastel Card + 2x2 KPI Bento + Quick Actions Rail -->
+      <div class="d4-grid-top">
+        <!-- Sky Blue Hero KPI Card (Dashboard4 signature top-left card) -->
+        <section class="d4-card d4-sky" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="d4-kpi-top">
+              <span class="d4-kpi-label"><i class="bi bi-people-fill" style="color:#2563eb;"></i> Human Traffic · All Time</span>
+              <span class="d4-delta">+{{ today_views }} today</span>
+            </div>
+            <div class="d4-hero-num">{{ total_visits }}</div>
+            <div style="font-size:0.8rem;color:var(--d4-muted);">
+              <strong>{{ unique_visitors }}</strong> unique visitors · <strong>{{ bot_visits }}</strong> bot requests filtered
+            </div>
+          </div>
+
+          <!-- Smooth SVG Area Sparkline -->
+          <div style="margin-top:18px;">
+            <svg viewBox="0 0 320 76" width="100%" height="76" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="skySparkGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,62 C40,56 70,40 110,46 C150,52 190,26 235,30 C275,33 295,14 320,10 L320,76 L0,76 Z" fill="url(#skySparkGrad)"/>
+              <path d="M0,62 C40,56 70,40 110,46 C150,52 190,26 235,30 C275,33 295,14 320,10" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="316" cy="11" r="4" fill="#111218" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.68rem;color:var(--d4-muted);margin-top:2px;">
+              <span>Last 7 days</span>
+              <a href="{{ url_for('admin_analytics') }}" style="color:var(--d4-ink);font-weight:700;text-decoration:none;">Open Analytics &rarr;</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2x2 Pastel KPI Bento Grid -->
+        <section class="d4-kpi-grid">
+          <a href="{{ url_for('admin_projects_list') }}" class="d4-kpi-card d4-peach">
+            <div class="d4-kpi-top">
+              <span class="d4-kpi-label"><i class="bi bi-kanban"></i> Projects</span>
+              <span class="d4-delta">{{ demos_count }} demos</span>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+              <div>
+                <div class="d4-kpi-num">{{ projects_count }}</div>
+                <div style="font-size:0.74rem;color:var(--d4-muted);">Portfolio items</div>
               </div>
+              <div class="d4-mini-bars" style="color:#ea580c;">
+                <span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span><span style="height:82%"></span><span style="height:100%"></span>
+              </div>
+            </div>
+          </a>
+
+          <a href="{{ url_for('admin_resume_list') }}" class="d4-kpi-card d4-mint">
+            <div class="d4-kpi-top">
+              <span class="d4-kpi-label"><i class="bi bi-mortarboard"></i> Resume &amp; Skills</span>
+              <span class="d4-delta">{{ skills_count }} skills</span>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+              <div>
+                <div class="d4-kpi-num">{{ resume_count }}</div>
+                <div style="font-size:0.74rem;color:var(--d4-muted);">Entries &amp; papers</div>
+              </div>
+              <div class="d4-mini-bars" style="color:#059669;">
+                <span style="height:50%"></span><span style="height:60%"></span><span style="height:75%"></span><span style="height:70%"></span><span style="height:95%"></span>
+              </div>
+            </div>
+          </a>
+
+          <a href="{{ url_for('admin_ai_settings') }}" class="d4-kpi-card d4-cream">
+            <div class="d4-kpi-top">
+              <span class="d4-kpi-label"><i class="bi bi-robot"></i> AI Quota</span>
+              <span class="d4-delta">FTS5 RAG</span>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+              <div>
+                <div class="d4-kpi-num">{{ ai_used }}<span style="font-size:0.9rem;color:var(--d4-muted);font-weight:600;">/{{ ai_max }}</span></div>
+                <div style="font-size:0.74rem;color:var(--d4-muted);">API requests used</div>
+              </div>
+              <div class="d4-mini-bars" style="color:#d97706;">
+                <span style="height:35%"></span><span style="height:55%"></span><span style="height:70%"></span><span style="height:50%"></span><span style="height:85%"></span>
+              </div>
+            </div>
+          </a>
+
+          <a href="{{ url_for('admin_blog_list') }}" class="d4-kpi-card d4-lavender">
+            <div class="d4-kpi-top">
+              <span class="d4-kpi-label"><i class="bi bi-journal-text"></i> Publishing</span>
+              <span class="d4-delta">{{ tutorials_count }} tracks</span>
+            </div>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+              <div>
+                <div class="d4-kpi-num">{{ blog_count }}</div>
+                <div style="font-size:0.74rem;color:var(--d4-muted);">Blog articles</div>
+              </div>
+              <div class="d4-mini-bars" style="color:#7c3aed;">
+                <span style="height:45%"></span><span style="height:60%"></span><span style="height:55%"></span><span style="height:90%"></span><span style="height:100%"></span>
+              </div>
+            </div>
+          </a>
+        </section>
+
+        <!-- Right Quick Operations Rail (Dashboard4 "Today" Card) -->
+        <section class="d4-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="margin:0;font-size:0.95rem;font-weight:800;">Quick Actions</h2>
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--d4-muted);">6 tools</span>
+          </div>
+
+          <div class="d4-featured-action">
+            <div>
+              <div style="font-size:0.82rem;font-weight:700;">Sync AI Knowledge Base</div>
+              <div style="font-size:0.72rem;opacity:0.72;">Re-index SQLite FTS5 RAG</div>
+            </div>
+            <a href="{{ url_for('refresh_ai_knowledge') }}" class="d4-featured-btn">
+              <i class="bi bi-play-fill"></i> Run
+            </a>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <a href="{{ url_for('admin_server') }}" class="d4-action-row">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="d4-action-icon"><i class="bi bi-shield-shaded text-danger"></i></span>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:700;">Server &amp; Security</div>
+                  <div style="font-size:0.72rem;color:var(--d4-muted);">Fail2ban, Docker, CPU/RAM</div>
+                </div>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--d4-muted);font-size:0.75rem;"></i>
+            </a>
+
+            <a href="{{ url_for('ai_resume_start') }}" class="d4-action-row">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="d4-action-icon"><i class="bi bi-stars text-primary"></i></span>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:700;">AI Resume Tailor</div>
+                  <div style="font-size:0.72rem;color:var(--d4-muted);">ATS match &amp; PDF generation</div>
+                </div>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--d4-muted);font-size:0.75rem;"></i>
+            </a>
+
+            <a href="{{ url_for('manual_resume_builder') }}" class="d4-action-row">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="d4-action-icon"><i class="bi bi-sliders text-success"></i></span>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:700;">Manual Resume Builder</div>
+                  <div style="font-size:0.72rem;color:var(--d4-muted);">Custom section picker</div>
+                </div>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--d4-muted);font-size:0.75rem;"></i>
+            </a>
+
+            <a href="{{ url_for('admin_resume_templates') }}" class="d4-action-row">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="d4-action-icon"><i class="bi bi-palette text-info"></i></span>
+                <div>
+                  <div style="font-size:0.82rem;font-weight:700;">Resume Templates</div>
+                  <div style="font-size:0.72rem;color:var(--d4-muted);">Modern, Emerald, Ivy, Minimal</div>
+                </div>
+              </div>
+              <i class="bi bi-chevron-right" style="color:var(--d4-muted);font-size:0.75rem;"></i>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <!-- ROW 2: 7-Day Traffic Chart + Blush Content Pipeline + Recent Activity -->
+      <div class="d4-grid-bottom">
+        <!-- 7-Day Traffic Bar Chart (Dashboard4 "Revenue vs target" style) -->
+        <section class="d4-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:0.98rem;font-weight:800;">Traffic Overview</h2>
+              <div style="font-size:0.76rem;color:var(--d4-muted);">Daily human page views, last 7 days</div>
+            </div>
+            <div style="display:flex;gap:16px;">
+              <div>
+                <div style="font-size:0.68rem;color:var(--d4-muted);">Total</div>
+                <div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;">{{ total_visits }}</div>
+              </div>
+              <div>
+                <div style="font-size:0.68rem;color:var(--d4-muted);">Unique</div>
+                <div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;">{{ unique_visitors }}</div>
+              </div>
+              <div>
+                <div style="font-size:0.68rem;color:var(--d4-muted);">Today</div>
+                <div style="font-family:var(--font-mono);font-size:0.95rem;font-weight:800;color:#059669;">{{ today_views }}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d4-chart" aria-label="7-day traffic bar chart">
+            {% for bar in daily_bars %}
+            <div class="d4-bar-col">
+              <div class="d4-bar {% if bar.is_today %}is-today{% endif %}" style="height: {{ bar.pct }}%;">
+                <span class="d4-bar-tip">{{ bar.count }} views</span>
+              </div>
+              <span class="d4-bar-lbl">{{ bar.label }}</span>
+            </div>
             {% endfor %}
+          </div>
+        </section>
+
+        <!-- Blush Pastel Content Pipeline Breakdown -->
+        <section class="d4-card d4-blush">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 style="margin:0;font-size:0.98rem;font-weight:800;">Content Inventory</h2>
+            <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--d4-muted);">SQLite WAL</span>
+          </div>
+
+          <div class="d4-pipe-row">
+            <div class="d4-pipe-head"><span>Projects</span><span style="font-family:var(--font-mono);">{{ projects_count }}</span></div>
+            <div class="d4-pipe-track"><div class="d4-pipe-fill" style="width:92%;"></div></div>
+          </div>
+          <div class="d4-pipe-row">
+            <div class="d4-pipe-head"><span>Skills</span><span style="font-family:var(--font-mono);">{{ skills_count }}</span></div>
+            <div class="d4-pipe-track"><div class="d4-pipe-fill" style="width:78%;"></div></div>
+          </div>
+          <div class="d4-pipe-row">
+            <div class="d4-pipe-head"><span>Resume &amp; Papers</span><span style="font-family:var(--font-mono);">{{ resume_count }}</span></div>
+            <div class="d4-pipe-track"><div class="d4-pipe-fill" style="width:65%;"></div></div>
+          </div>
+          <div class="d4-pipe-row">
+            <div class="d4-pipe-head"><span>Active Demos</span><span style="font-family:var(--font-mono);">{{ demos_count }}</span></div>
+            <div class="d4-pipe-track"><div class="d4-pipe-fill" style="width:45%;"></div></div>
+          </div>
+          <div class="d4-pipe-row" style="margin-bottom:0;">
+            <div class="d4-pipe-head"><span>Blog &amp; Tutorials</span><span style="font-family:var(--font-mono);">{{ blog_count + tutorials_count }}</span></div>
+            <div class="d4-pipe-track"><div class="d4-pipe-fill" style="width:32%;"></div></div>
+          </div>
+
+          <div style="margin-top:18px;padding-top:12px;border-top:1px solid var(--d4-border);display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="{{ url_for('edit_profile') }}" class="d4-btn-soft" style="height:32px;font-size:0.75rem;">Edit Profile</a>
+            <a href="{{ url_for('admin_demos') }}" class="d4-btn-soft" style="height:32px;font-size:0.75rem;">Manage Demos</a>
+            <a href="{{ url_for('admin_tutorial_topics') }}" class="d4-btn-soft" style="height:32px;font-size:0.75rem;">Tutorials</a>
+          </div>
+        </section>
+
+        <!-- Recent Visitors / Live Feed -->
+        <section class="d4-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="margin:0;font-size:0.98rem;font-weight:800;">Recent Visitors</h2>
+            <a href="{{ url_for('admin_analytics') }}" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--d4-muted);text-decoration:none;">View all &rarr;</a>
+          </div>
+
+          {% if recent_visits %}
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            {% for v in recent_visits %}
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:12px;background:var(--d4-subtle);">
+              <div style="min-width:0;">
+                <div style="font-size:0.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                  {{ v.country_code | country_flag }} {{ v.path or '/' }}
+                </div>
+                <div style="font-family:var(--font-mono);font-size:0.68rem;color:var(--d4-muted);">
+                  {{ v.device_type or 'Desktop' }} · {{ v.browser or 'Web' }}
+                </div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--d4-muted);white-space:nowrap;">
+                {{ v.timestamp | time_ago if v.timestamp else '' }}
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="padding:28px 12px;text-align:center;color:var(--d4-muted);font-size:0.82rem;">
+            <i class="bi bi-activity" style="font-size:1.5rem;display:block;margin-bottom:6px;"></i>
+            No human visits recorded yet.
+          </div>
           {% endif %}
-        {% endwith %}
+        </section>
+      </div>
+    </main>
+  </div>
 
-        <div class="col-12 text-center mb-4">
-            <a href="{{ url_for('refresh_ai_knowledge') }}" class="btn btn-warning fw-bold shadow-sm">
-                <i class="bi bi-database-fill-gear"></i> Sync AI with Database
-            </a>
-            <p class="text-muted small mt-1">Click after adding new projects or skills.</p>
+  <!-- Signature Bottom Dark Pill Flash Toast -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div id="d4-flash-toast" class="d4-toast" role="status">
+          <i class="bi {% if category == 'danger' %}bi-exclamation-circle text-danger{% else %}bi-check-circle-fill text-success{% endif %}"></i>
+          <span>{{ message }}</span>
         </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
 
-        <div class="row g-4 text-center">
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_server') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4 border border-danger-subtle" style="background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);">
-                        <i class="bi bi-shield-shaded icon-big text-danger"></i>
-                        <h5 class="fw-bold">Server & Security 🛡️</h5>
-                        <p class="small text-muted mb-0">Fail2ban, CPU/RAM, Docker & UFW</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_analytics') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4 border border-primary-subtle" style="background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);">
-                        <i class="bi bi-graph-up-arrow icon-big text-primary"></i>
-                        <h5 class="fw-bold">Visitor Analytics</h5>
-                        <p class="small text-muted mb-0">Traffic, IPs, Geo & Referrers</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('edit_profile') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4">
-                        <i class="bi bi-person-bounding-box icon-big text-primary"></i>
-                        <h5 class="fw-bold">Profile</h5>
-                        <p class="small text-muted mb-0">Update bio & photo</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_projects_list') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4">
-                        <i class="bi bi-grid-1x2-fill icon-big text-success"></i>
-                        <h5 class="fw-bold">Projects</h5>
-                        <p class="small text-muted mb-0">Showcase your work</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_resume_list') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4">
-                        <i class="bi bi-mortarboard-fill icon-big text-warning"></i>
-                        <h5 class="fw-bold">Resume</h5>
-                        <p class="small text-muted mb-0">Exp & Education</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_skills') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4">
-                        <i class="bi bi-lightning-charge-fill icon-big text-info"></i>
-                        <h5 class="fw-bold">Skills</h5>
-                        <p class="small text-muted mb-0">Technical abilities</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_demos') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4">
-                        <i class="bi bi-display icon-big text-danger"></i>
-                        <h5 class="fw-bold">Website Demos</h5>
-                        <p class="small text-muted mb-0">Upload & Manage Demos</p>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_blog_list') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4">
-                        <i class="bi bi-journal-text icon-big text-secondary"></i>
-                        <h5 class="fw-bold">Blog</h5>
-                        <p class="small text-muted mb-0">Manage Blog Posts</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-4">
-                <a href="{{ url_for('admin_resume_templates') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4 border border-primary-subtle" style="background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);">
-                        <i class="bi bi-palette-fill icon-big text-primary"></i>
-                        <h5 class="fw-bold">Resume Templates 🎨</h5>
-                        <p class="small text-muted mb-0">Preview & Choose Active Theme</p>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-12 mt-4 mb-2">
-                <a href="{{ url_for('admin_ai_settings') }}" class="text-decoration-none text-dark">
-                    <div class="card shadow-sm card-box p-4 border-secondary text-start" style="background-color: #f8f9fa;">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-robot text-secondary me-3" style="font-size: 3rem;"></i>
-                            <div>
-                                <h5 class="fw-bold mb-1">AI Provider Settings</h5>
-                                <p class="small text-muted mb-0">Configure your LLM provider, edit API keys, set models, and manage your token/request limits to avoid extra costs.</p>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            </div>
-
-            <div class="col-md-6">
-                <div class="card shadow-sm card-box ai-gradient p-4 position-relative">
-                    <div class="row align-items-center">
-                        <div class="col-md-3">
-                            <i class="bi bi-stars icon-big text-primary" style="font-size: 3rem;"></i>
-                        </div>
-                        <div class="col-md-9 text-md-start">
-                            <h4 class="fw-bold mb-1">AI Resume Tailor ✨</h4>
-                            <p class="text-muted small mb-0">Use Gemini AI to optimize your resume based on job descriptions.</p>
-                            <a href="{{ url_for('ai_resume_start') }}" class="btn btn-primary btn-sm mt-3 stretched-link fw-bold">
-                                Open AI Tool
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="card shadow-sm card-box manual-gradient p-4 position-relative">
-                    <div class="row align-items-center">
-                        <div class="col-md-3">
-                            <i class="bi bi-tools icon-big text-danger" style="font-size: 3rem;"></i>
-                        </div>
-                        <div class="col-md-9 text-md-start">
-                            <h4 class="fw-bold mb-1">Manual Builder 🛠️</h4>
-                            <p class="text-muted small mb-0">Select items & customize summary for specific jobs manually.</p>
-                            <a href="{{ url_for('manual_resume_builder') }}" class="btn btn-danger btn-sm mt-3 stretched-link fw-bold text-white">
-                                Build Resume
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-5 text-center pb-5">
-            <a href="{{ url_for('index') }}" class="btn btn-dark btn-lg px-5" target="_blank">
-                <i class="bi bi-eye"></i> View Live Site
-            </a>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<!-- Scroll to Top Button -->
-<button id="scrollToTopBtn" title="Go to top" style="display: none; position: fixed; bottom: 20px; right: 20px; z-index: 9999; border: none; outline: none; background-color: #007bff; color: white; cursor: pointer; padding: 15px; border-radius: 50%; font-size: 18px; line-height: 1; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">&#8679;</button>
-<script>
-window.addEventListener('scroll', function() {
-  var btn = document.getElementById("scrollToTopBtn");
-  if (btn) {
-      if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
-        btn.style.display = "block";
-      } else {
-        btn.style.display = "none";
-      }
-  }
-});
-var topBtn = document.getElementById('scrollToTopBtn');
-if(topBtn) {
-    topBtn.addEventListener('click', function(){
-        window.scrollTo({top: 0, behavior: 'smooth'});
-    });
-}
-</script>
+  <script src="/static/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-

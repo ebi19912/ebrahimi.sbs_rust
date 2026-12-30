@@ -1,6 +1,7 @@
 mod ai;
 mod analytics;
 mod auth;
+mod captcha;
 mod config;
 mod db;
 mod models;
@@ -144,6 +145,9 @@ async fn main() -> anyhow::Result<()> {
         .route("/icons.svg", get(routes::public::serve_root_static))
         // Public API & Resume PDF
         .route("/api/portfolio", get(routes::public::api_portfolio))
+        .route("/api/locale", get(routes::public::api_locale))
+        .route("/api/captcha/new", get(captcha::api_new_captcha))
+        .route("/api/captcha/img/:challenge_id", get(captcha::api_captcha_image))
         .route("/resume", get(|| async { axum::response::Redirect::permanent("/download_resume") }))
         .route("/download_resume", get(routes::public::download_resume))
         .route("/api/chat", post(routes::chat::chat_with_portfolio))

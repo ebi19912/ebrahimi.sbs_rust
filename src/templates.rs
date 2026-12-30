@@ -8,11 +8,12 @@ pub fn build_template_env(templates_dir: &Path) -> Environment<'static> {
     // Register Flask-compatible url_for() helper so existing templates work cleanly
     env.add_function("url_for", url_for_fn);
 
-    // Custom filters matching app.py
+    // Custom filters matching app.py / Jinja2 built-ins
     env.add_filter("country_flag", country_code_to_flag);
     env.add_filter("format_datetime", format_datetime_str);
     env.add_filter("time_ago", time_ago_str);
     env.add_filter("nl2br", |s: String| s.replace('\n', "<br>"));
+    env.add_filter("striptags", strip_html_tags);
 
     // Default helper returning empty list when flashes aren't injected into context
     env.add_function("get_flashed_messages", |_kwargs: Option<minijinja::value::Kwargs>| -> Vec<Value> {
@@ -154,4 +155,26 @@ fn time_ago_str(dt: String) -> String {
     } else {
         format!("{}d ago", secs / 86400)
     }
+}
+
+fn strip_html_tags(input: Option<String>) -> String {
+    let raw = input.unwrap_or_default();
+    let mut out = String::with_capacity(raw.len());
+    let mut in_tag = false;
+    for ch in raw.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => in_tag = false,
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    out.replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .trim()
+        .to_string()
 }
